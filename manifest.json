@@ -1,0 +1,15 @@
+{
+  "name": "Waste Program — Decision Wizard",
+  "short_name": "Decision Wizard",
+  "description": "If this just happened, do this. Field decision routing for tribal waste management programs.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1E2E1A",
+  "theme_color": "#1E2E1A",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

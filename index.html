@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2E1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Decision Wizard">
+<meta name="description" content="If this just happened, do this. Field decision routing for tribal waste management programs.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Decision Wizard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{
+  --dark:#1E2E1A;--mid:#3B6D11;--light:#C0DD97;--cream:#F4F2EA;--white:#FFFFFF;
+  --muted:#888780;--amber:#BA7517;--amberL:#FAEEDA;--coral:#A32D2D;--coralL:#FCEBEB;
+  --info:#185FA5;--infoL:#E6F1FB;--text:#1A1A19;--border:rgba(0,0,0,0.12);
+  --surface:#F4F2EA;--card:#FFFFFF;
+}
+html,body{height:100%;overflow:hidden;background:var(--dark);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;background:var(--surface);max-width:430px;margin:0 auto;position:relative}
+
+/* Header */
+.hdr{background:var(--dark);color:var(--white);padding:max(44px,env(safe-area-inset-top)) 16px 14px;flex-shrink:0}
+.hdr-row{display:flex;align-items:center;gap:10px}
+.back-btn{background:rgba(255,255,255,0.12);border:none;border-radius:8px;color:var(--light);font-size:14px;padding:7px 12px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.hdr-title{font-size:17px;font-weight:500;color:var(--white);flex:1}
+.hdr-sub{font-size:12px;color:var(--light);margin-top:4px;opacity:.8}
+
+/* Scrollable body */
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px max(20px,env(safe-area-inset-bottom))}
+.body::-webkit-scrollbar{display:none}
+
+/* Home */
+.home-intro{padding:14px 4px 12px;font-size:13px;color:var(--muted)}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:14px 12px;cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .12s,opacity .12s}
+.cat-card:active{transform:scale(.97);opacity:.85}
+.cat-icon{font-size:22px;margin-bottom:6px}
+.cat-label{font-size:13px;font-weight:500;color:var(--text);line-height:1.3}
+.cat-count{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Search */
+.search-wrap{margin-bottom:10px}
+.search-wrap input{width:100%;padding:11px 14px;border:0.5px solid var(--border);border-radius:12px;background:var(--card);font-size:15px;color:var(--text);outline:none}
+.search-wrap input:focus{border-color:var(--mid)}
+
+/* Trigger list */
+.trig-list{display:flex;flex-direction:column;gap:8px}
+.trig-card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:13px 14px;cursor:pointer;transition:transform .12s}
+.trig-card:active{transform:scale(.98)}
+.t-id{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:5px;margin-bottom:6px}
+.t-cond{font-size:13.5px;line-height:1.5;color:var(--text)}
+.t-cond strong{font-weight:500}
+
+/* Action screen */
+.if-box{background:var(--dark);border-radius:12px;padding:14px 15px;margin-bottom:14px}
+.if-label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--light);margin-bottom:5px}
+.if-text{font-size:15px;font-weight:500;line-height:1.5;color:var(--white)}
+.then-box{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:14px 15px;margin-bottom:10px}
+.then-label{font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.step{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.step-n{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--mid);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;margin-top:1px}
+.step-t{font-size:14px;line-height:1.55;color:var(--text);flex:1}
+.meta-box{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px}
+.meta-row{display:flex;gap:6px;align-items:flex-start;font-size:13px}
+.meta-key{color:var(--muted);flex-shrink:0;width:52px;font-size:12px;margin-top:1px}
+.meta-val{color:var(--text);flex:1;line-height:1.45}
+.rubric-row{background:#EAF3DE;border-radius:8px;padding:7px 10px;font-size:12px;color:#27500A;line-height:1.45}
+.note-row{background:#F4F2EA;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--muted);font-style:italic;line-height:1.5;border-left:2px solid var(--mid)}
+.no-results{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px}
+
+/* Bottom install hint */
+.install-hint{background:var(--dark);padding:10px 16px max(env(safe-area-inset-bottom),10px);font-size:12px;color:var(--light);text-align:center;flex-shrink:0;opacity:.75}
+.install-hint.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr" id="hdr">
+    <div class="hdr-row">
+      <button class="back-btn" id="back-btn" style="display:none" onclick="goBack()">&#8592; Back</button>
+      <div class="hdr-title" id="hdr-title">Decision Wizard</div>
+    </div>
+    <div class="hdr-sub" id="hdr-sub">What just happened? Tap a category or search.</div>
+  </div>
+
+  <div class="body" id="body-area"></div>
+
+  <div class="install-hint" id="install-hint">
+    iOS: tap <strong>Share</strong> then <strong>Add to Home Screen</strong> to use offline &#8226; Android: tap &#8942; then <strong>Install app</strong>
+  </div>
+</div>
+
+<script>
+const CATS=[
+  {id:'S',label:'Safety',icon:'⚠️',color:'#FCEBEB',tcolor:'#A32D2D',count:4},
+  {id:'N',label:'New signal',icon:'🔔',color:'#E6F1FB',tcolor:'#185FA5',count:5},
+  {id:'D',label:'Data / Evidence',icon:'🗂',color:'#EEEDFE',tcolor:'#534AB7',count:4},
+  {id:'A',label:'Authority',icon:'🛡',color:'#EAF3DE',tcolor:'#3B6D11',count:3},
+  {id:'C',label:'Compliance',icon:'📅',color:'#FAEEDA',tcolor:'#854F0B',count:3},
+  {id:'M',label:'Metric',icon:'📊',color:'#E1F5EE',tcolor:'#0F6E56',count:3},
+  {id:'F',label:'Funding',icon:'💰',color:'#FAECE7',tcolor:'#993C1D',count:4},
+  {id:'R',label:'Drift / Sovereignty',icon:'🏳',color:'#FBEAF0',tcolor:'#993556',count:5},
+  {id:'K',label:'Decision recording',icon:'📋',color:'#F1EFE8',tcolor:'#5F5E5A',count:4},
+];
+const catMap=Object.fromEntries(CATS.map(c=>[c.id,c]));
+
+const T=[
+  {id:'S-01',cat:'S',cond:'An unknown or unmarked drum, container, or chemical is present at any site, vehicle, or transfer point.',steps:['STOP. Do not handle. Do not sniff. Do not open.','Capture photo and observations from a safe distance only.','Open the Raw Signal Log and complete the Hazard Check field — do not skip.','Notify tribal safety officer or HAZWOPER-trained response before any further step.','Do not advance routing until clearance is given.'],tab:'01_Raw_Signal_Log',owner:'Field staff + safety officer',rubric:null,note:'The Hazard Check is a hard gate. Routing past it without clearance is a procedural-dependence failure regardless of urgency.'},
+  {id:'S-02',cat:'S',cond:'You suspect drug-lab residue, paraphernalia, or biohazard.',steps:['STOP. Same protections as S-01.','Notify law enforcement per tribal protocol — confirm the route first, do not assume.','Restrict the site until cleared.','Document chain of custody from the moment of first photograph.'],tab:'01_Raw_Signal_Log',owner:'Safety officer + tribal police liaison',rubric:null,note:'Tribal protocol on law enforcement involvement varies. Do not default to 911 if the protocol routes through tribal authorities first.'},
+  {id:'S-03',cat:'S',cond:'You find sharps in the waste stream (needles, syringes, broken glass clusters).',steps:['Do not handle bare-handed.','Don PPE if trained. If not, route to someone who is.','Document with photo.','Open Tool 0 with the Hazard Check field completed.','If sharps recur at the same site, escalate to Mission Drift Check.'],tab:'01_Raw_Signal_Log',owner:'Field staff',rubric:null,note:'Repeat hazards are often service-design signals, not just safety events.'},
+  {id:'S-04',cat:'S',cond:'There is active fire, smoke, or release at a facility or dump.',steps:['Call emergency services per local protocol first. Evacuate.','Once safe, open Tool 0 immediately to capture the timeline.','Open Tool 2 Tab B for any reporting obligation.','Brief program manager the same day.'],tab:'01_Raw_Signal_Log',owner:'Field staff + program manager',rubric:null,note:'Incident reporting deadlines often start at the moment of release. Log immediately.'},
+  {id:'N-01',cat:'N',cond:'A community member calls or reports an issue.',steps:['Open the Raw Signal Log. Assign a Signal ID.','Apply confidentiality rules if the reporter requests them.','Set follow-up date before ending the call.','Route per the Decision Tree or matching trigger.'],tab:'01_Raw_Signal_Log',owner:'Intake role',rubric:'Feeds dimension 2 — correction route function.',note:'Even informal contact deserves a record. Silent intake is itself a correction-route failure.'},
+  {id:'N-02',cat:'N',cond:'Staff observe an issue in the field (illegal dump, container damage, vendor problem).',steps:['Open Tool 0 from the field if possible — photo + voice memo accepted.','Mark land status if known. Mark unknown rather than guessing.','If hazard suspected, return to S-01 first.'],tab:'01_Raw_Signal_Log',owner:'Field staff',rubric:null,note:null},
+  {id:'N-03',cat:'N',cond:'A contractor or hauler reports an issue (broken equipment, missed pickup, vendor failure).',steps:['Open Tool 0.','Cross-check Tool 3 export-risk fields.','Cross-check Tool 2 Tab A contract / vendor interface row.','If pattern repeats, route to Tool 8 (Mission Drift Check).'],tab:'01_Raw_Signal_Log → 03_Raw_Data_Inventory',owner:'Compliance role',rubric:'Feeds dimension 4 — contractor control boundary.',note:null},
+  {id:'N-04',cat:'N',cond:'An inspection finding is received from an external agency.',steps:['Open Tool 0.','Open Tool 2 Tab B (Compliance Matrix) and add an entry.','Review Tool 2 Tab A to confirm the authority route.','Set an internal review date before the external due date.'],tab:'01_Raw_Signal_Log → 02b_Compliance_Matrix',owner:'Compliance role + program manager',rubric:null,note:'Findings have deadlines. Margin between internal and external review date is where repair happens.'},
+  {id:'N-05',cat:'N',cond:'An elder, cultural authority, or restricted-knowledge concern is raised.',steps:['Open Tool 0 with restricted storage.','Do not photograph or map without authorization.','Apply cultural protocol before any routing.','Treat the routing itself as a category-protection act.'],tab:'01_Raw_Signal_Log (restricted)',owner:'Cultural authority liaison',rubric:'Feeds dimension 3 — category protection.',note:'Restricted access. Default to fewer eyes, not more.'},
+  {id:'D-01',cat:'D',cond:'A vendor report is more than 14 days late.',steps:['Update Tool 3 (Raw Data Inventory) with the quality concern.','Check Tool 2 Tab A contract / vendor interface for export terms.','If no export right exists, flag for next renewal.','If continued reliance is in question, route to Tool 9.'],tab:'03_Raw_Data_Inventory',owner:'Data steward',rubric:'Feeds dimension 4 — contractor control boundary.',note:null},
+  {id:'D-02',cat:'D',cond:'A weight ticket is missing, illegible, or inconsistent.',steps:['Open Tool 4 (Measurement Log) and log the quality concern.','If recurring, also enter Tool 3.','Request replacement from vendor.','If pattern continues, route to Tool 8.'],tab:'04_Measurement_Log → 03_Raw_Data_Inventory',owner:'Field staff + data steward',rubric:null,note:null},
+  {id:'D-03',cat:'D',cond:'Compliance evidence is not in the folder when needed (audit, inspection, deadline).',steps:['Open Tool 3 and name the missing evidence.','Identify the owner role responsible.','Reconstruct from source where possible.','If decision needed on compliance posture, route to Tool 9.'],tab:'03_Raw_Data_Inventory',owner:'Compliance role',rubric:null,note:null},
+  {id:'D-04',cat:'D',cond:'Three or more concerns about the same issue come from different reporters.',steps:['Open Tool 8 (Mission Drift Check). Three independent reports is a pattern, not noise.','Check Tool 9 Items Raised But Unresolved — verify they were not already shelved.','Brief the program manager.'],tab:'07_Mission_Drift_Check',owner:'Program manager',rubric:'Feeds dimension 2 — correction route function.',note:'Three is a working floor for "pattern" — not a settled rule.'},
+  {id:'A-01',cat:'A',cond:'A decision is needed but the authority route is unclear.',steps:['Open Tool 2 Tab A (Authority Map).','Complete: Tribal Authority Source, Local Definition, TAS Status, Veto Path.','Note: TAS is federal program eligibility, not authority source — name inherent tribal authority separately.','Counsel review if uncertain.'],tab:'02a_Authority_Map',owner:'Program manager',rubric:'Feeds dimension 1 — authorization route clarity.',note:'TAS is the most common point of conflation. The field exists to surface it before the decision is made.'},
+  {id:'A-02',cat:'A',cond:'An external demand is received (state coordination, MOA, vendor expansion, federal request).',steps:['Open Tool 2 Tab A FIRST. Do not reply substantively before this step.','Complete the Veto Path field: which body, which mechanism, which timeline.','If no veto route exists, route to Tool 8.','Then reply, decline, condition, or revise through the authorized route.'],tab:'02a_Authority_Map → 07_Mission_Drift_Check',owner:'Program manager + leadership',rubric:'Feeds dimension 6 — meaningful refusal capacity.',note:'A response sent before Tool 2 Tab A is complete is a procedural-dependence signal.'},
+  {id:'A-03',cat:'A',cond:'Council direction or a tribal resolution is issued.',steps:['Open Tool 2 Tab A and update the row.','Update Tool 2 Tab B if a compliance obligation flows from it.','Open Tool 9 to record receipt and downstream actions.'],tab:'02a_Authority_Map → 08_Review_Decision_Log',owner:'Program manager',rubric:'Feeds dimension 1 — authorization route clarity.',note:null},
+  {id:'C-01',cat:'C',cond:'A deadline is within 30 days during monthly review.',steps:['Open Tool 2 Tab B.','Confirm owner role and backup.','Set an internal review date before the external due date.','If close-call pattern is emerging, add a leading-indicator metric in Tool 5.'],tab:'02b_Compliance_Matrix',owner:'Compliance role',rubric:null,note:null},
+  {id:'C-02',cat:'C',cond:'A permit renewal is coming up within 90 days.',steps:['Open Tool 2 Tab B.','Open Tool 3 to confirm supporting evidence is in the folder.','If grant-funded, run Tool 7 Grant-Fit Review.','Brief leadership 60 days out.'],tab:'02b_Compliance_Matrix → 03_Raw_Data_Inventory',owner:'Compliance role + program manager',rubric:null,note:null},
+  {id:'C-03',cat:'C',cond:'Training currency has expired (HAZWOPER, RCRA, CDL, or other).',steps:['Open Tool 2 Tab B and update immediately.','Schedule the refresher.','Pull staff from any task requiring the expired training — non-negotiable.','If leadership decision needed on alternates, route to Tool 9.'],tab:'02b_Compliance_Matrix',owner:'Compliance role',rubric:null,note:'Expired training is an exposure, not a paperwork issue.'},
+  {id:'M-01',cat:'M',cond:'The contamination rate exceeds the program threshold.',steps:['Open Tool 5 (Metric Sheet) and review the trend.','If persistent, open Tool 6 Intervention Memo with a root-cause section.','If the threshold itself is under pressure to relax, route to Tool 8.'],tab:'05_Metric_Sheet',owner:'Data steward + program manager',rubric:null,note:null},
+  {id:'M-02',cat:'M',cond:'The diversion rate has trended down for three or more periods.',steps:['Open Tool 5 and review.','Open Tool 8 to check whether an external category change explains the apparent drop.','If the change is real, route to Tool 6 (Intervention Memo).'],tab:'05_Metric_Sheet → 07_Mission_Drift_Check',owner:'Program manager',rubric:'Feeds dimension 3 — category protection.',note:null},
+  {id:'M-03',cat:'M',cond:'Cost per ton is rising sustained.',steps:['Open Tool 5 and review.','Cross-check vendor data quality in Tool 3.','If cause identified and action available, open Tool 6.'],tab:'05_Metric_Sheet',owner:'Program manager + finance',rubric:null,note:null},
+  {id:'F-01',cat:'F',cond:'A new grant opportunity is announced.',steps:['Open Tool 7 (Grant-Fit Review) FIRST. Do not start an application before Tool 7 is complete and authorized.','Run the capacity-building test, name the exit strategy, name the procedural-dependence risks.','Brief leadership before any application work.'],tab:'06_Grant_Fit_Review',owner:'Program manager + leadership',rubric:'Feeds dimension 5 — funding dependence risk.',note:'Application work itself is a maintenance burden.'},
+  {id:'F-02',cat:'F',cond:'A grant renewal decision is due.',steps:['Update Tool 7.','Open Tool 8 to check whether the grant has shifted the program from authorized direction.','Record the leadership decision in Tool 9 with the Drift Trigger Reference field linked.'],tab:'06_Grant_Fit_Review → 07_Mission_Drift_Check → 08_Review_Decision_Log',owner:'Program manager + leadership',rubric:null,note:null},
+  {id:'F-03',cat:'F',cond:'A funder requests a new reporting category.',steps:['Open Tool 8 (Mission Drift Check) FIRST.','If the category cannot be translated through existing tribal categories, escalate to leadership.','If translatable, document the translation in Tool 2 Tab A Local Definition.','If budget or workload implications, route to Tool 7.'],tab:'07_Mission_Drift_Check',owner:'Program manager',rubric:'Feeds dimension 3 — category protection.',note:'A new funder category that does not translate to a tribal category is the textbook category-creep risk.'},
+  {id:'F-04',cat:'F',cond:'A match requirement strains capacity.',steps:['Open Tool 7 and run the capacity-building test — pay attention to maintenance burden.','If pressure to accept is overriding authorized direction, route to Tool 8.','Brief leadership.'],tab:'06_Grant_Fit_Review',owner:'Program manager + finance',rubric:'Feeds dimensions 5 and 6.',note:null},
+  {id:'R-01',cat:'R',cond:'An outside category is replacing internal language in reports, dashboards, or staff conversations.',steps:['Open Tool 8 (Mission Drift Check).','Update Tool 2 Tab A Local Definition for the affected decisions.','If recurrent across documents, raise at next monthly review.'],tab:'07_Mission_Drift_Check → 02a_Authority_Map',owner:'Program manager',rubric:'Feeds dimension 3 — category protection.',note:null},
+  {id:'R-02',cat:'R',cond:'A contractor or vendor controls evidence the Tribe cannot independently access.',steps:['Open Tool 3 and update the Audit Right field.','If grant-funded, run Tool 7.','Plan contract revision at next renewal — request export and audit clauses explicitly.'],tab:'03_Raw_Data_Inventory',owner:'Program manager',rubric:'Feeds dimension 4 — contractor control boundary.',note:null},
+  {id:'R-03',cat:'R',cond:'There is pressure to accept a demand without internal review.',steps:['Open Tool 8 — document the pressure itself, not only the response.','Update Tool 2 Tab A Veto Path field.','Brief leadership.'],tab:'07_Mission_Drift_Check → 02a_Authority_Map',owner:'Program manager + leadership',rubric:'Feeds dimension 6 — meaningful refusal capacity.',note:'Pressure-to-bypass is a leading indicator of procedural-dependence erosion.'},
+  {id:'R-04',cat:'R',cond:'A single funding source is approaching a load-bearing share of the program budget.',steps:['Update Sovereignty Rubric Dimension 5.','Run Tool 7 capacity-building test on the source.','Plan exit strategy and diversification before the source becomes load-bearing.','Brief leadership.'],tab:'09_Sovereignty_Rubric → 06_Grant_Fit_Review',owner:'Program manager + finance + leadership',rubric:'Feeds dimension 5 — funding dependence risk.',note:'Working thresholds: >50% yellow; >60% red.'},
+  {id:'R-05',cat:'R',cond:'A concern was raised but quietly shelved or not routed.',steps:['Update Tool 9 Items Raised But Unresolved.','If pattern, route to Tool 8.','This is the most important signal on this list — silent shelving is the failure mode the rubric is built to surface.'],tab:'08_Review_Decision_Log → 07_Mission_Drift_Check',owner:'Program manager',rubric:'Feeds dimension 2 — correction route function.',note:null},
+  {id:'K-01',cat:'K',cond:'An intervention has been completed.',steps:['Open Tool 9 and record the decision.','Reference the Tool 6 Intervention Memo.','Close the Signal ID if applicable.','Set next review date — do not close without one.'],tab:'08_Review_Decision_Log',owner:'Program manager',rubric:null,note:null},
+  {id:'K-02',cat:'K',cond:'A drift correction has been made.',steps:['Open Tool 9 and record the decision.','Complete the Drift Trigger Reference field linking the Tool 8 entry.','Tools 8 and 9 remain distinct — do not merge them.'],tab:'08_Review_Decision_Log',owner:'Program manager',rubric:null,note:'The link, not the merge, is what preserves the discipline.'},
+  {id:'K-03',cat:'K',cond:'A pilot has been evaluated.',steps:['Open Tool 9. Record the choice: scale, adjust, redesign, or sunset.','Tool 5 (Metric Sheet) supports the choice with measured outcomes.','Set the next review date.'],tab:'08_Review_Decision_Log',owner:'Program manager',rubric:null,note:null},
+  {id:'K-04',cat:'K',cond:'An authority decision has been rendered (council, manager, director).',steps:['Open Tool 9 and record.','Update Tool 2 Tab A if the authority record changed.','Update Tool 2 Tab B if compliance obligation flows from the decision.'],tab:'08_Review_Decision_Log → 02a_Authority_Map → 02b_Compliance_Matrix',owner:'Program manager',rubric:'Feeds dimension 1 — authorization route clarity.',note:null},
+];
+
+const tMap=Object.fromEntries(T.map(t=>[t.id,t]));
+let stack=[];
+
+const hdrTitle=document.getElementById('hdr-title');
+const hdrSub=document.getElementById('hdr-sub');
+const backBtn=document.getElementById('back-btn');
+const bodyArea=document.getElementById('body-area');
+const installHint=document.getElementById('install-hint');
+
+// Hide install hint if already standalone
+if(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone){
+  installHint.classList.add('hidden');
+}
+
+function setHeader(title,sub,showBack){
+  hdrTitle.textContent=title;
+  hdrSub.style.display=sub?'block':'none';
+  if(sub)hdrSub.textContent=sub;
+  backBtn.style.display=showBack?'flex':'none';
+}
+
+function goBack(){
+  stack.pop();
+  const top=stack[stack.length-1];
+  if(!top){showHome();return;}
+  if(top.screen==='cat')showCat(top.id,false);
+  else if(top.screen==='search')showSearch(false);
+  else showHome();
+}
+
+function showHome(){
+  stack=[{screen:'home'}];
+  setHeader('Decision Wizard','What just happened? Tap a category or search.',false);
+  bodyArea.innerHTML=`
+    <div class="home-intro">35 triggers organized by situation. Tap a category or search all.</div>
+    <div style="margin-bottom:12px">
+      <button onclick="showSearch()" style="width:100%;padding:11px 14px;background:#fff;border:0.5px solid rgba(0,0,0,0.15);border-radius:12px;font-size:15px;color:#888780;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px">
+        <span style="font-size:16px">🔍</span> Search all triggers…
+      </button>
+    </div>
+    <div class="cat-grid">${CATS.map(c=>`
+      <div class="cat-card" onclick="showCat('${c.id}')">
+        <div class="cat-icon">${c.icon}</div>
+        <div class="cat-label">${c.label}</div>
+        <div class="cat-count">${c.count} trigger${c.count!==1?'s':''}</div>
+      </div>`).join('')}
+    </div>`;
+  bodyArea.scrollTop=0;
+}
+
+function showCat(id,push=true){
+  if(push)stack.push({screen:'cat',id});
+  const cat=catMap[id];
+  setHeader(cat.label,'Tap a trigger to see action steps',true);
+  const triggers=T.filter(t=>t.cat===id);
+  bodyArea.innerHTML=`<div class="trig-list">${triggers.map(t=>`
+    <div class="trig-card" onclick="showAction('${t.id}')">
+      <div class="t-id" style="background:${cat.color};color:${cat.tcolor}">${t.id}</div>
+      <div class="t-cond">IF ${t.cond}</div>
+    </div>`).join('')}</div>`;
+  bodyArea.scrollTop=0;
+}
+
+function showSearch(push=true){
+  if(push)stack.push({screen:'search'});
+  setHeader('Search triggers',null,true);
+  bodyArea.innerHTML=`
+    <div class="search-wrap"><input id="sq" type="search" placeholder="Type a keyword…" oninput="runSearch()" autocomplete="off" autocorrect="off"></div>
+    <div id="sr"><p class="no-results" style="padding-top:20px;color:#888780;font-size:14px">Type to search all 35 triggers</p></div>`;
+  bodyArea.scrollTop=0;
+  setTimeout(()=>document.getElementById('sq')?.focus(),80);
+}
+
+function runSearch(){
+  const q=(document.getElementById('sq')?.value||'').toLowerCase().trim();
+  const sr=document.getElementById('sr');
+  if(!q){sr.innerHTML='<p class="no-results">Type to search all 35 triggers</p>';return;}
+  const matches=T.filter(t=>
+    t.id.toLowerCase().includes(q)||t.cond.toLowerCase().includes(q)||
+    t.steps.some(s=>s.toLowerCase().includes(q))||
+    (t.tab&&t.tab.toLowerCase().includes(q))||
+    catMap[t.cat].label.toLowerCase().includes(q)
+  );
+  if(!matches.length){sr.innerHTML='<p class="no-results">No triggers match "'+q+'"</p>';return;}
+  sr.innerHTML=`<div class="trig-list">${matches.map(t=>{
+    const cat=catMap[t.cat];
+    return `<div class="trig-card" onclick="showAction('${t.id}')">
+      <div class="t-id" style="background:${cat.color};color:${cat.tcolor}">${t.id}</div>
+      <div class="t-cond">IF ${t.cond}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function showAction(id){
+  stack.push({screen:'action',id});
+  const t=tMap[id];
+  const cat=catMap[t.cat];
+  setHeader(t.id+' — Action steps',null,true);
+  const steps=t.steps.map((s,i)=>`<div class="step"><div class="step-n">${i+1}</div><div class="step-t">${s}</div></div>`).join('');
+  bodyArea.innerHTML=`
+    <div class="if-box">
+      <div class="if-label">IF THIS JUST HAPPENED</div>
+      <div class="if-text">${t.cond}</div>
+    </div>
+    <div class="then-box">
+      <div class="then-label">THEN DO THIS</div>
+      ${steps}
+    </div>
+    <div class="meta-box">
+      <div class="meta-row"><span class="meta-key">Open</span><span class="meta-val">${t.tab}</span></div>
+      <div class="meta-row"><span class="meta-key">Owner</span><span class="meta-val">${t.owner}</span></div>
+    </div>
+    ${t.rubric?`<div class="rubric-row">🛡 ${t.rubric}</div>`:''}
+    ${t.note?`<div class="note-row" style="margin-top:8px">${t.note}</div>`:''}
+    <div style="height:16px"></div>`;
+  bodyArea.scrollTop=0;
+}
+
+// Service worker registration
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').then(()=>{
+    console.log('SW registered — app works offline');
+  }).catch(e=>console.warn('SW registration failed:',e));
+}
+
+showHome();
+</script>
+</body>
+</html>
